@@ -15,3 +15,6 @@ venv/
 .codex
 .*.kate-swp
 .aws-build/
+
+# Blender extension build artifacts
+smart_unwrap_ki-*.zip
