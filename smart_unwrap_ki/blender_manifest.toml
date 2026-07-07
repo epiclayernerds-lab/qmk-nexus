@@ -1,0 +1,43 @@
+# Blender 5 Extension Manifest — ersetzt das alte bl_info-Dictionary.
+# Doku: https://docs.blender.org/manual/en/latest/advanced/extensions/getting_started.html
+schema_version = "1.0.0"
+
+# Eindeutige ID (nur a-z, 0-9, _). Wird NICHT mehr geändert, sobald veröffentlicht.
+id = "smart_unwrap_ki"
+version = "0.1.0"
+name = "Smart-Unwrap KI"
+tagline = "KI-gestuetztes High-to-Low-Poly UV-Unwrapping mit GPU-Schutzkette"
+maintainer = "EpicLayerNerds <epiclayernerds@gmail.com>"
+type = "add-on"
+
+# Sichtbare Website / Doku (optional)
+website = "https://blender.org"
+
+# Blender-Tags aus der offiziellen Liste
+tags = ["Mesh", "UV", "Pipeline"]
+
+# Mindest-Blender-Version: Extensions-System + neue Property-API
+blender_version_min = "5.0.0"
+
+# SPDX-Lizenz. Hinweis: Add-ons, die die bpy-API nutzen, muessen GPL-kompatibel
+# lizenziert werden. GPL-Software darf kommerziell verkauft werden.
+license = ["SPDX:GPL-3.0-or-later"]
+copyright = ["2026 EpicLayerNerds"]
+
+# Auf allen Plattformen verfuegbar (macOS-Metal/Windows-CUDA werden zur Laufzeit
+# via platform-Erkennung unterschieden). Explizit gelistet fuer klare Zusicherung.
+platforms = ["windows-x64", "windows-arm64", "macos-x64", "macos-arm64", "linux-x64"]
+
+# Benoetigte Berechtigungen — jede braucht eine Begruendung.
+[permissions]
+network = "Verbindung zum lokalen LM Studio Server (localhost:1234) fuer den KI-Chat-Assistenten"
+files = "Export der optimierten Geometrie als .STL sowie Lesen des ausgewaehlten High-Poly-Mesh"
+
+# Build-Konfiguration: Dateien, die NICHT ins Extension-ZIP wandern.
+[build]
+paths_exclude_pattern = [
+  "__pycache__/",
+  ".git",
+  "*.zip",
+  "*.md",
+]
