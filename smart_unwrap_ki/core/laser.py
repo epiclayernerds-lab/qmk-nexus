@@ -118,16 +118,24 @@ def scan(obj: bpy.types.Object, context, *, samples: int, max_markers: int) -> L
     directions = _fibonacci_directions(n_dirs)
     start_dist = radius * 2.0
 
+    # Fortschrittsbalken (Status-Leiste) waehrend des Raycasts.
+    wm = context.window_manager
+    wm.progress_begin(0, n_dirs)
+
     # Kandidaten sammeln: (score, co, normal). score = Abstand vom Zentrum,
     # damit die "extremsten" Punkte (Spitzen) oben landen.
     hits: list[tuple[float, Vector, Vector]] = []
-    for d in directions:
-        origin = center + d * start_dist
-        location, normal, index, distance = bvh.ray_cast(origin, -d)
-        if location is None:
-            continue
-        score = (location - center).length
-        hits.append((score, location, normal if normal else d))
+    try:
+        for i, d in enumerate(directions):
+            origin = center + d * start_dist
+            location, normal, index, distance = bvh.ray_cast(origin, -d)
+            if location is not None:
+                score = (location - center).length
+                hits.append((score, location, normal if normal else d))
+            if (i & 63) == 0:
+                wm.progress_update(i)
+    finally:
+        wm.progress_end()
 
     if not hits:
         raise ValueError("Kein Laserstrahl hat das Mesh getroffen.")

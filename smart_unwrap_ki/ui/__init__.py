@@ -75,6 +75,7 @@ class SUKI_PT_repair(_PanelBase, Panel):
         layout = self.layout
         s = context.scene.smart_unwrap_ki
         layout.prop(s, "auto_repair")
+        layout.prop(s, "backup_original")
         layout.prop(s, "purge_orphans")
         layout.operator("suki.auto_repair", icon="MODIFIER")
 
@@ -169,6 +170,9 @@ class SUKI_PT_bake(_PanelBase, Panel):
 
         box = layout.box()
         box.label(text="Cage-Baking", icon="RENDER_STILL")
+        row = box.row(align=True)
+        row.prop(s, "bake_type", text="")
+        row.prop(s, "bake_resolution", text="")
         box.prop(s, "cage_distance")
         box.prop(s, "force_cycles_gpu")
         box.prop(s, "export_path")

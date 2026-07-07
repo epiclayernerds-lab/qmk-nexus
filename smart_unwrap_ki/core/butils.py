@@ -37,3 +37,30 @@ def duplicate(obj, context, new_name: str):
 def apply_modifier(obj, context, name: str) -> None:
     activate_single(obj, context)
     bpy.ops.object.modifier_apply(modifier=name)
+
+
+BACKUP_COLLECTION = "SmartUnwrap_Backups"
+
+
+def get_or_create_collection(context, name: str):
+    coll = bpy.data.collections.get(name)
+    if coll is None:
+        coll = bpy.data.collections.new(name)
+        context.scene.collection.children.link(coll)
+    return coll
+
+
+def create_backup(obj, context):
+    """Legt eine unsichtbare Sicherheitskopie von obj in der Backup-Sammlung an."""
+    backup = duplicate(obj, context, obj.name + "_Backup")
+
+    # Aus allen aktuellen Sammlungen loesen und in die Backup-Sammlung legen.
+    for coll in list(backup.users_collection):
+        coll.objects.unlink(backup)
+    get_or_create_collection(context, BACKUP_COLLECTION).objects.link(backup)
+
+    backup.hide_render = True
+    backup.hide_set(True)
+    # Fokus zurueck auf das Original.
+    activate_single(obj, context)
+    return backup

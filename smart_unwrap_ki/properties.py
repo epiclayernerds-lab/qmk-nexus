@@ -107,6 +107,12 @@ class SUKI_Settings(PropertyGroup):
         "bei Misserfolg bricht die Pipeline ab",
         default=True,
     )
+    backup_original: BoolProperty(
+        name="Original sichern",
+        description="Vor der Reparatur eine unsichtbare Kopie des High-Poly in der "
+        "Sammlung 'SmartUnwrap_Backups' ablegen (verlustfreie Absicherung)",
+        default=True,
+    )
     purge_orphans: BoolProperty(
         name="Speicher bereinigen (orphans purge)",
         description="Verwaiste Datenbloecke via outliner.orphans_purge() entfernen",
@@ -185,6 +191,27 @@ class SUKI_Settings(PropertyGroup):
         min=0.0,
         soft_max=1.0,
         subtype="DISTANCE",
+    )
+    bake_type: EnumProperty(
+        name="Bake-Typ",
+        description="Welche Karte vom High- aufs Low-Poly gebacken wird",
+        items=(
+            ("NORMAL", "Normal", "Tangent-Space-Normalmap (Standard fuer High->Low)"),
+            ("AO", "Ambient Occlusion", "Umgebungsverdeckung"),
+            ("DISPLACEMENT", "Displacement", "Hoehen-/Verdraengungskarte"),
+            ("ROUGHNESS", "Roughness", "Rauheits-Karte"),
+        ),
+        default="NORMAL",
+    )
+    bake_resolution: EnumProperty(
+        name="Aufloesung",
+        description="Kantenlaenge der gebackenen Textur",
+        items=(
+            ("1024", "1K", "1024 x 1024"),
+            ("2048", "2K", "2048 x 2048"),
+            ("4096", "4K", "4096 x 4096"),
+        ),
+        default="2048",
     )
     export_path: StringProperty(
         name="STL-Export",

@@ -42,15 +42,18 @@ class SUKI_OT_auto_repair(_NeedsHighPoly, Operator):
         s = _settings(context)
         try:
             high = _require_high(context)
-            info = repair.repair(high, context, purge_orphans=s.purge_orphans)
+            info = repair.repair(
+                high, context, purge_orphans=s.purge_orphans, backup=s.backup_original
+            )
         except PipelineError as exc:
             self.report({"ERROR"}, str(exc))
             return {"CANCELLED"}
-        self.report(
-            {"INFO"},
-            f"Reparatur ok: {info['verts_before']} -> {info['verts_after']} Vertices"
-            + (", Speicher bereinigt" if info["purged"] else ""),
-        )
+        msg = f"Reparatur ok: {info['verts_before']} -> {info['verts_after']} Vertices"
+        if info.get("backup"):
+            msg += f", Backup '{info['backup']}'"
+        if info["purged"]:
+            msg += ", Speicher bereinigt"
+        self.report({"INFO"}, msg)
         return {"FINISHED"}
 
 
@@ -209,13 +212,16 @@ class SUKI_OT_bake(Operator):
             return {"CANCELLED"}
         try:
             img, gpu = bakecore.bake_high_to_low(
-                s.low_poly, s.high_poly, s.cage_object, context, cage_distance=s.cage_distance
+                s.low_poly, s.high_poly, s.cage_object, context,
+                cage_distance=s.cage_distance,
+                bake_type=s.bake_type,
+                size=int(s.bake_resolution),
             )
             path = bakecore.export_stl(s.low_poly, context, s.export_path)
         except PipelineError as exc:
             self.report({"ERROR"}, str(exc))
             return {"CANCELLED"}
-        self.report({"INFO"}, f"Bake ({gpu}) fertig, Bild '{img.name}', STL: {path}")
+        self.report({"INFO"}, f"{s.bake_type}-Bake ({gpu}) fertig, Bild '{img.name}', STL: {path}")
         return {"FINISHED"}
 
 
@@ -233,7 +239,9 @@ class SUKI_OT_run_all(_NeedsHighPoly, Operator):
         try:
             high = _require_high(context)
             # 1) Reparatur (Abbruch bei Fehlschlag)
-            repair.repair(high, context, purge_orphans=s.purge_orphans)
+            repair.repair(
+                high, context, purge_orphans=s.purge_orphans, backup=s.backup_original
+            )
             # 2) Laser-Scan
             table = laser.scan(high, context, samples=s.ray_samples, max_markers=s.max_markers)
             # 3) Cage & Reduzierung

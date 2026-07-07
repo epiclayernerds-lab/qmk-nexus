@@ -13,13 +13,18 @@ from . import butils, deps
 from .errors import PipelineError
 
 
-def repair(obj, context, *, purge_orphans: bool = True) -> dict:
+def repair(obj, context, *, purge_orphans: bool = True, backup: bool = False) -> dict:
     """Repariert obj in-place. Gibt eine kleine Zusammenfassung zurueck.
 
+    :param backup: wenn True, wird vorher eine unsichtbare Kopie gesichert.
     :raises PipelineError: wenn die 3D-Print-Toolbox fehlt.
     """
     if not deps.toolbox_available():
         raise PipelineError(deps.toolbox_hint())
+
+    backup_name = None
+    if backup:
+        backup_name = butils.create_backup(obj, context).name
 
     verts_before = len(obj.data.vertices)
     butils.activate_single(obj, context)
@@ -53,6 +58,7 @@ def repair(obj, context, *, purge_orphans: bool = True) -> dict:
         "verts_before": verts_before,
         "verts_after": len(obj.data.vertices),
         "purged": purged,
+        "backup": backup_name,
     }
 
 

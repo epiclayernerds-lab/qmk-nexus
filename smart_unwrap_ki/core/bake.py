@@ -85,9 +85,15 @@ def configure_cycles_gpu(context) -> str:
 # ---------------------------------------------------------------------------
 # High -> Low Bake mit Cage
 # ---------------------------------------------------------------------------
-def _prepare_bake_target(low, *, size: int = 2048):
+def _prepare_bake_target(low, *, bake_type: str = "NORMAL", size: int = 2048):
     """Legt Bild + Material mit aktivem Image-Texture-Node auf dem Low-Poly an."""
-    img = bpy.data.images.new(low.name + "_Normal", width=size, height=size)
+    img = bpy.data.images.new(f"{low.name}_{bake_type}", width=size, height=size)
+    # Daten-Karten (kein sichtbares Farbbild) im linearen Non-Color-Raum halten.
+    if bake_type in {"NORMAL", "DISPLACEMENT", "ROUGHNESS", "AO"}:
+        try:
+            img.colorspace_settings.name = "Non-Color"
+        except (TypeError, KeyError):
+            pass
     mat = bpy.data.materials.new(low.name + "_BakeMat")
     mat.use_nodes = True
     tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
@@ -102,13 +108,15 @@ def _prepare_bake_target(low, *, size: int = 2048):
     return img
 
 
-def bake_high_to_low(low, high, cage, context, *, cage_distance: float, bake_type: str = "NORMAL"):
+def bake_high_to_low(
+    low, high, cage, context, *, cage_distance: float, bake_type: str = "NORMAL", size: int = 2048
+):
     """Backt vom High- aufs Low-Poly (Selected-to-Active) mit Cage. Gibt (img, gpu_info)."""
     if low.data.uv_layers.active is None:
         raise PipelineError("Low-Poly hat keine UV-Map — bitte zuerst Smart-Unwrap ausfuehren.")
 
     gpu_info = configure_cycles_gpu(context)
-    img = _prepare_bake_target(low)
+    img = _prepare_bake_target(low, bake_type=bake_type, size=size)
 
     bake = context.scene.render.bake
     bake.use_selected_to_active = True
