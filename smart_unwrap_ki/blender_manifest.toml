@@ -40,4 +40,5 @@ paths_exclude_pattern = [
   ".git",
   "*.zip",
   "*.md",
+  "build_extension.py",
 ]
