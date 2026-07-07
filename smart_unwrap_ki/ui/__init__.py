@@ -100,7 +100,9 @@ class SUKI_PT_scan(_PanelBase, Panel):
         if s.high_poly is not None:
             count = laser.marker_count(s.high_poly.name)
             if count:
-                layout.label(text=f"{count} Marker im Speicher", icon="CHECKMARK")
+                row = layout.row(align=True)
+                row.label(text=f"{count} Marker im Speicher", icon="CHECKMARK")
+                row.operator("suki.toggle_markers", text="", icon="HIDE_OFF")
             else:
                 layout.label(text="Noch kein Scan durchgefuehrt", icon="DOT")
 
@@ -121,6 +123,12 @@ class SUKI_PT_cage(_PanelBase, Panel):
         col.prop(s, "cage_offset")
         col.prop(s, "decimate_ratio", slider=True)
         layout.operator("suki.cage_decimate", icon="MOD_DECIM")
+
+        if s.low_poly is not None:
+            box = layout.box()
+            box.label(text=f"Low-Poly: {s.low_poly.name}", icon="MESH_DATA")
+            if s.cage_object is not None:
+                box.label(text=f"Cage: {s.cage_object.name}", icon="MOD_MESHDEFORM")
 
 
 # ---------------------------------------------------------------------------
@@ -190,8 +198,13 @@ class SUKI_PT_chat(_PanelBase, Panel):
         )
 
         row = layout.row(align=True)
+        row.enabled = not chat.is_busy
         row.prop(chat, "prompt", text="")
         row.operator("suki.chat_send", text="", icon="EXPORT")
+
+        if chat.is_busy:
+            layout.label(text="KI antwortet…", icon="SORTTIME")
+
         layout.operator("suki.chat_clear", icon="TRASH")
 
 

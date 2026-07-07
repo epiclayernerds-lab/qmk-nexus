@@ -86,6 +86,20 @@ class SUKI_Settings(PropertyGroup):
         poll=_poll_is_mesh,
     )
 
+    # --- Von der Pipeline erzeugte Objekte (Ergebnis-Referenzen) -----------
+    low_poly: PointerProperty(
+        name="Low-Poly",
+        description="Von der Pipeline erzeugtes, reduziertes Ergebnis-Mesh",
+        type=bpy.types.Object,
+        poll=_poll_is_mesh,
+    )
+    cage_object: PointerProperty(
+        name="Cage",
+        description="Kontur-Gitter (gleiche Topologie wie das Low-Poly, fuer das Baking)",
+        type=bpy.types.Object,
+        poll=_poll_is_mesh,
+    )
+
     # --- Schritt 1: Automatische Reparatur --------------------------------
     auto_repair: BoolProperty(
         name="Vorab-Reparatur erzwingen",

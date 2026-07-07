@@ -151,3 +151,41 @@ def scan(obj: bpy.types.Object, context, *, samples: int, max_markers: int) -> L
 
     _TABLES[obj.name] = table
     return table
+
+
+# ---------------------------------------------------------------------------
+# Visualisierung
+# ---------------------------------------------------------------------------
+MARKER_OBJECT_NAME = "SmartUnwrap_LaserMarker"
+
+
+def build_marker_object(table: LaserTable, context):
+    """Erzeugt/aktualisiert ein Vertex-Wolken-Objekt an den Marker-Positionen."""
+    mesh = bpy.data.meshes.get(MARKER_OBJECT_NAME)
+    if mesh is None:
+        mesh = bpy.data.meshes.new(MARKER_OBJECT_NAME)
+    mesh.clear_geometry()
+    mesh.from_pydata([co[:] for co in table.coords], [], [])
+    mesh.update()
+
+    obj = bpy.data.objects.get(MARKER_OBJECT_NAME)
+    if obj is None:
+        obj = bpy.data.objects.new(MARKER_OBJECT_NAME, mesh)
+        context.scene.collection.objects.link(obj)
+    else:
+        obj.data = mesh
+
+    obj.show_in_front = True
+    obj.display_type = "WIRE"
+    return obj
+
+
+def remove_marker_object() -> bool:
+    obj = bpy.data.objects.get(MARKER_OBJECT_NAME)
+    if obj is None:
+        return False
+    mesh = obj.data
+    bpy.data.objects.remove(obj, do_unlink=True)
+    if mesh and mesh.users == 0:
+        bpy.data.meshes.remove(mesh)
+    return True

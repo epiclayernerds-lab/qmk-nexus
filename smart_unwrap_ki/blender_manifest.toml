@@ -6,7 +6,7 @@ schema_version = "1.0.0"
 id = "smart_unwrap_ki"
 version = "0.1.0"
 name = "Smart-Unwrap KI"
-tagline = "KI-gestuetztes High-to-Low-Poly UV-Unwrapping mit GPU-Schutzkette"
+tagline = "High-to-Low-Poly UV-Unwrapping mit GPU-Schutzkette"
 maintainer = "EpicLayerNerds <epiclayernerds@gmail.com>"
 type = "add-on"
 
