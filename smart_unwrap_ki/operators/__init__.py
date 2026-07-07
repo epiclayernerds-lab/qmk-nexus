@@ -9,6 +9,8 @@ in spaeteren Schritten. So bleibt das UI ab sofort klickbar und testbar.
 import bpy
 from bpy.types import Operator
 
+from ..core import laser
+
 
 # ---------------------------------------------------------------------------
 # Basis-Stub: einheitliche Info-Meldung
@@ -42,12 +44,40 @@ class SUKI_OT_auto_repair(_StubMixin, Operator):
 # ---------------------------------------------------------------------------
 # Schritt 2 — Virtueller X-Ray / Laser-Scan
 # ---------------------------------------------------------------------------
-class SUKI_OT_laser_scan(_StubMixin, Operator):
+class SUKI_OT_laser_scan(Operator):
     bl_idname = "suki.laser_scan"
     bl_label = "X-Ray Laser-Scan"
     bl_description = "BVH-Raycast: Extrempunkte in die Laser-Tabelle (RAM) schreiben"
-    bl_options = {"REGISTER", "UNDO"}
-    step_label = "2 · Virtueller Laser-Scan"
+    bl_options = {"REGISTER"}
+
+    @classmethod
+    def poll(cls, context):
+        s = context.scene.smart_unwrap_ki
+        return s.high_poly is not None and s.high_poly.type == "MESH"
+
+    def execute(self, context):
+        s = context.scene.smart_unwrap_ki
+        obj = s.high_poly
+        if obj is None or obj.type != "MESH":
+            self.report({"ERROR"}, "Bitte zuerst ein High-Poly-Mesh auswaehlen.")
+            return {"CANCELLED"}
+
+        try:
+            table = laser.scan(
+                obj, context,
+                samples=s.ray_samples,
+                max_markers=s.max_markers,
+            )
+        except ValueError as exc:
+            self.report({"ERROR"}, f"Laser-Scan fehlgeschlagen: {exc}")
+            return {"CANCELLED"}
+
+        self.report(
+            {"INFO"},
+            f"Laser-Scan: {len(table)} Marker gespeichert "
+            f"(Obergrenze {s.max_markers}, Radius {table.radius:.3f}).",
+        )
+        return {"FINISHED"}
 
 
 # ---------------------------------------------------------------------------

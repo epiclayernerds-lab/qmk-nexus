@@ -10,6 +10,8 @@ Aufbau folgt der beschriebenen Schutzkette:
 import bpy
 from bpy.types import Panel, UIList
 
+from ..core import laser
+
 # Gemeinsamer Sidebar-Reiter fuer alle Panels der Extension.
 _CATEGORY = "Smart-Unwrap KI"
 _SPACE = "VIEW_3D"
@@ -93,6 +95,14 @@ class SUKI_PT_scan(_PanelBase, Panel):
         col.prop(s, "ray_samples")
         col.prop(s, "max_markers")
         layout.operator("suki.laser_scan", icon="CON_TRACKTO")
+
+        # Aktuellen Stand der RAM-Marker-Tabelle anzeigen.
+        if s.high_poly is not None:
+            count = laser.marker_count(s.high_poly.name)
+            if count:
+                layout.label(text=f"{count} Marker im Speicher", icon="CHECKMARK")
+            else:
+                layout.label(text="Noch kein Scan durchgefuehrt", icon="DOT")
 
 
 # ---------------------------------------------------------------------------
